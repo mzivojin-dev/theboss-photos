@@ -1,0 +1,30 @@
+# Read by the Hub from the default branch before each run (SPEC §3.3).
+version: 1
+commands: {}
+  # TODO: install command not detected. Set it, e.g. install: <command>
+  # TODO: test command not detected. Set it, e.g. test: <command>
+  # TODO: lint command not detected. Set it, e.g. lint: <command>
+paths:
+  allow: ["**"]
+  # .github/workflows/** and .agent/** are always denied
+  deny: [".github/workflows/**", ".agent/**", "**/*.pem", ".env*"]
+tests:
+  required: true
+  onFailure: draft_pr # draft_pr | fail
+limits: {} # maxTurns, maxWallClockMinutes, maxBudgetUsd; may only lower the global caps
+model: default
+merge:
+  method: squash # squash | merge | rebase
+  autoMerge: { enabled: false, paths: [] }
+secrets: []
+mcp: { enabled: false }
+image: default
+# The stages a run walks, in order (ADR-0016). Each may name a prompt (a file under .agent/)
+# or a skill (.agent/skills/<name>/); without one the runner's own is used. check: plan |
+# changes | tests | report | pr. The plan is posted on the job's issue; the last stage is the PR.
+stages:
+  - { name: plan, check: plan }
+  - { name: implement, check: changes }
+  - { name: test, check: tests }
+  - { name: review, check: report }
+  - { name: pr, check: pr }
