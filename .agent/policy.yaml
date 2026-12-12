@@ -1,13 +1,29 @@
 # Read by the Hub from the default branch before each run (SPEC §3.3).
 version: 1
-commands: {}
-  # TODO: install command not detected. Set it, e.g. install: <command>
-  # TODO: test command not detected. Set it, e.g. test: <command>
-  # TODO: lint command not detected. Set it, e.g. lint: <command>
+commands:
+  install: >-
+    npm ci --prefix app &&
+    python3 -m pip install -r jobs/ingest/requirements-dev.txt &&
+    python3 -m pip install -r jobs/compile/requirements-dev.txt
+  test: >-
+    npm test --prefix app &&
+    (cd jobs/ingest && python3 -m pytest) &&
+    (cd jobs/compile && python3 -m pytest)
+  lint: npm run typecheck --prefix app
 paths:
   allow: ["**"]
   # .github/workflows/** and .agent/** are always denied
-  deny: [".github/workflows/**", ".agent/**", "**/*.pem", ".env*"]
+  deny:
+    - ".github/workflows/**"
+    - ".agent/**"
+    - "**/*.pem"
+    - "**/*.key"
+    - ".env*"
+    - "**/*service-account*.json"
+    - "**/credentials*.json"
+    - "infra/*.tfstate*"
+    - "infra/*.tfvars"
+    - "infra/.terraform/**"
 tests:
   required: true
   onFailure: draft_pr # draft_pr | fail
