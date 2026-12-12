@@ -1,3 +1,4 @@
+import { describe, expect, it } from "@jest/globals";
 import { buildCleanupReport, CleanupInput, daysInRange, planDeletion } from "@/lib/safe-days";
 
 const photo = (day: string, path = `${day}.jpg`) => ({ id: `id-${path}`, filename: path, takenAt: new Date(`${day}T12:00:00Z`), originalGcsPath: path });

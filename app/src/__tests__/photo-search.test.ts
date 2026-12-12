@@ -1,3 +1,4 @@
+import { describe, expect, it, jest } from "@jest/globals";
 import { PHOTO_RESULT_FIELDS } from "@/lib/photo-index-repository";
 import { searchPhotos } from "@/lib/photo-search";
 import { localDayRange, parseSearchParams } from "@/lib/search-params";

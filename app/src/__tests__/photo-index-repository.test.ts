@@ -2,6 +2,7 @@
  * RED: tests for PhotoIndexRepository
  * Fail until src/lib/photo-index-repository.ts is implemented.
  */
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { PhotoIndexRepository, PhotoDoc, PHOTO_RESULT_FIELDS, pinCover } from "@/lib/photo-index-repository";
 
 jest.mock("@google-cloud/firestore", () => ({ FieldValue: { delete: () => "DELETE" } }));
@@ -41,7 +42,7 @@ describe("PhotoIndexRepository", () => {
     mockDb.orderBy.mockReturnValue(mockDb);
     mockDb.limit.mockReturnValue(mockDb);
     mockDb.startAfter.mockReturnValue(mockDb);
-    mockDb.doc.mockReturnValue({ get: jest.fn().mockResolvedValue({ exists: false }) });
+    mockDb.doc.mockReturnValue({ get: jest.fn<any>().mockResolvedValue({ exists: false }) });
     repo = new PhotoIndexRepository(mockDb);
   });
 
@@ -123,7 +124,7 @@ describe("PhotoIndexRepository", () => {
         data: () => ({ ...makeDoc(), taken_at: { toDate: () => new Date(2021, 0, day) } }),
       });
       mockDb.doc.mockImplementation((id: string) => ({ id }));
-      mockDb.getAll = jest.fn().mockResolvedValue([doc("COVER", 5)]);
+      mockDb.getAll = jest.fn<any>().mockResolvedValue([doc("COVER", 5)]);
       mockDb.get.mockResolvedValue({ docs: [doc("LATE", 7), doc("EARLY", 4)] });
 
       const photos = await repo.group("COVER");
@@ -145,7 +146,7 @@ describe("pinCover", () => {
     const updates: Array<[string, object]> = [];
     const batch = {
       update: jest.fn((ref: { id: string }, fields: object) => updates.push([ref.id, fields])),
-      commit: jest.fn().mockResolvedValue(undefined),
+      commit: jest.fn<any>().mockResolvedValue(undefined),
     };
     const db: any = {
       batch: () => batch,
