@@ -1,10 +1,9 @@
 # Read by the Hub from the default branch before each run (SPEC §3.3).
 version: 1
 commands:
-  install: >-
-    npm ci --prefix app &&
-    python3 -m venv .venv &&
-    .venv/bin/pip install -r jobs/ingest/requirements-dev.txt -r jobs/compile/requirements-dev.txt
+  # photos-install is in the photos runner image: it links the image's prebuilt .venv (Python 3.12)
+  # and app/node_modules, or installs them when the requirement files or lockfile changed
+  install: photos-install
   test: >-
     npm test --prefix app &&
     (cd jobs/ingest && ../../.venv/bin/python -m pytest) &&
@@ -35,7 +34,8 @@ merge:
   autoMerge: { enabled: false, paths: [] }
 secrets: []
 mcp: { enabled: false }
-image: default
+# The photos runner image: Python 3.12 and this repo's dependencies preinstalled
+image: photos
 # The stages a run walks, in order (ADR-0016). Each may name a prompt (a file under .agent/)
 # or a skill (.agent/skills/<name>/); without one the runner's own is used. check: plan |
 # changes | tests | report | pr. The plan is posted on the job's issue; the last stage is the PR.
