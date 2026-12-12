@@ -3,13 +3,14 @@ version: 1
 commands:
   install: >-
     npm ci --prefix app &&
-    python3 -m pip install -r jobs/ingest/requirements-dev.txt &&
-    python3 -m pip install -r jobs/compile/requirements-dev.txt
+    python3 -m venv .venv &&
+    .venv/bin/pip install -r jobs/ingest/requirements-dev.txt -r jobs/compile/requirements-dev.txt
   test: >-
     npm test --prefix app &&
-    (cd jobs/ingest && python3 -m pytest) &&
-    (cd jobs/compile && python3 -m pytest)
+    (cd jobs/ingest && ../../.venv/bin/python -m pytest) &&
+    (cd jobs/compile && ../../.venv/bin/python -m pytest)
   lint: npm run typecheck --prefix app
+egress: ["download.pytorch.org"]
 paths:
   allow: ["**"]
   # .github/workflows/** and .agent/** are always denied
