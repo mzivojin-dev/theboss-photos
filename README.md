@@ -187,6 +187,29 @@ Deleted items stay in Google Photos Trash for 60 days; storage is freed only whe
 
 ## Development
 
+### Tests
+
+Run these from the repository root. On Linux or macOS, use `python3` or an activated virtualenv in place of `python`.
+
+Install the dependencies (the `jobs/compile` requirements pull in about 1 GB of CPU-only torch; `tzdata` gives Windows a time zone database):
+
+```bash
+npm ci --prefix app
+python -m pip install -r jobs/ingest/requirements-dev.txt
+python -m pip install -r jobs/compile/requirements-dev.txt
+```
+
+Run the tests and the type check:
+
+```bash
+npm test --prefix app                    # Next.js app (Jest)
+(cd jobs/ingest && python -m pytest)     # Ingestion Job
+(cd jobs/compile && python -m pytest)    # Compilation, Grouping and Embedding Jobs
+npm run typecheck --prefix app           # TypeScript (tsc --noEmit)
+```
+
+The tests use in-memory fakes and Jest mocks and never call real GCP or Google APIs, so they need no credentials.
+
 ### Run with Docker Compose on Windows
 
 The Compose setup runs the Next.js app locally while connecting to the configured Google Cloud project. It does not emulate GCS, Firestore, or Cloud Run.
@@ -223,15 +246,6 @@ For local Docker ingestion, ADC needs both the Cloud Platform and Drive scopes, 
 
 **Compilations locally:** set `STAGING_BUCKET` in `.env` to stage new media during local ingestion, and `COMPILATIONS_BUCKET` to run the Compilation Job with `docker compose run --rm compile`. It reads the real Photo Index and buckets, and writes real Compilations. Leave `COMPILE_JOB_NAME` empty locally unless local ingestion should start the job in Cloud Run.
 
-**Run Python tests:**
-```bash
-cd jobs/ingest
-python -m pytest
-cd ../compile
-python -m pip install -r requirements-dev.txt   # tzdata gives Windows a time zone database
-python -m pytest
-```
-
 **Debug ingestion locally on Windows:**
 
 Install the ingestion development requirements into the Python environment you use in VS Code:
@@ -242,12 +256,6 @@ python -m pip install -r requirements-dev.txt
 ```
 
 Set `DRIVE_FOLDER_ID` and the GCP project/bucket values in the repository-root `.env`. Create Application Default Credentials with the Cloud Platform and Drive scopes, then run `jobs\ingest\debug.bat` from a terminal using that Python environment. The batch file loads the root `.env`, checks the ADC file, and starts `src.main` as a package, paused until a debugger attaches to `127.0.0.1:5678`. In VS Code, set breakpoints in `jobs/ingest/src`, run **Attach to ingestion (debug.bat)** from the Run and Debug panel, and then start `debug.bat` in the terminal (or start the batch first). Do not use **Run Python File** or F5 while `main.py` is selected: that launches it outside its package and causes relative-import errors. The debug run processes the configured Drive folder, so it can upload objects and update Firestore; local Compose is configured not to delete source ZIPs.
-
-**Run Next.js tests:**
-```bash
-cd app
-npm test
-```
 
 **Next.js local dev:**
 ```bash
